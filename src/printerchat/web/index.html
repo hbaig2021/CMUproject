@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PrinterChat Prusa Monitor</title>
+    <link rel="stylesheet" href="/app.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PrinterChat</p>
+          <h1>Prusa Print Monitor</h1>
+        </div>
+        <div class="status-strip">
+          <span id="serialStatus" class="status-pill idle">USB idle</span>
+          <span id="aiStatus" class="status-pill idle">AI check</span>
+          <span id="jobStatus" class="status-pill idle">No job</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel connection-panel" aria-label="Connection">
+          <div class="section-title">
+            <h2>Printer</h2>
+            <span id="portBadge">No port</span>
+          </div>
+
+          <div class="build-plate" aria-hidden="true">
+            <div class="printer-frame">
+              <div class="gantry"></div>
+              <div class="toolhead"></div>
+              <div class="part-lines">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Baud</span>
+            <select id="baudRate">
+              <option value="115200" selected>115200</option>
+              <option value="250000">250000</option>
+              <option value="230400">230400</option>
+              <option value="57600">57600</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Line ending</span>
+            <select id="lineEnding">
+              <option value="\n" selected>LF</option>
+              <option value="\r\n">CRLF</option>
+            </select>
+          </label>
+
+          <div class="button-row">
+            <button id="connectBtn" class="primary" title="Connect USB serial">Connect</button>
+            <button id="disconnectBtn" title="Disconnect USB serial">Disconnect</button>
+          </div>
+
+          <div class="telemetry-grid">
+            <div>
+              <span>Hotend</span>
+              <strong id="hotendValue">--</strong>
+            </div>
+            <div>
+              <span>Bed</span>
+              <strong id="bedValue">--</strong>
+            </div>
+            <div>
+              <span>Position</span>
+              <strong id="positionValue">--</strong>
+            </div>
+            <div>
+              <span>Print state</span>
+              <strong id="sdValue">--</strong>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+            <button data-command="M115" title="Firmware info">Info</button>
+            <button data-command="M105" title="Temperature report">Temp</button>
+            <button data-command="M114" title="Current position">Position</button>
+            <button data-command="M27" title="Print status">Status</button>
+            <button data-command="M25" title="Pause SD print">Pause SD</button>
+            <button data-command="M24" title="Resume SD print">Resume SD</button>
+          </div>
+        </section>
+
+        <section class="panel job-panel" aria-label="Print job">
+          <div class="section-title">
+            <h2>Print Job</h2>
+            <span id="jobBadge">Upload a file</span>
+          </div>
+
+          <label class="file-picker">
+            <input id="gcodeFile" type="file" accept=".gcode,.gco,.gc,.bgcode">
+            <span>Choose G-code or BGCODE</span>
+          </label>
+          <p id="fileWarning" class="file-warning"></p>
+
+          <div class="job-metrics">
+            <div>
+              <span>File</span>
+              <strong id="fileNameValue">--</strong>
+            </div>
+            <div>
+              <span>Layers</span>
+              <strong id="layerCountValue">--</strong>
+            </div>
+            <div>
+              <span>Current layer</span>
+              <strong id="currentLayerValue">--</strong>
+            </div>
+            <div>
+              <span>Progress</span>
+              <strong id="printProgressValue">0%</strong>
+            </div>
+          </div>
+
+          <progress id="printProgressBar" max="100" value="0"></progress>
+
+          <div class="job-controls">
+            <label class="field">
+              <span>Inspect cadence</span>
+              <select id="inspectEvery">
+                <option value="1" selected>Every layer</option>
+                <option value="2">Every 2 layers</option>
+                <option value="3">Every 3 layers</option>
+                <option value="5">Every 5 layers</option>
+              </select>
+            </label>
+            <button id="startPrintBtn" class="primary" title="Stream the uploaded G-code file">Start print</button>
+            <button id="pauseStreamBtn" title="Pause streaming after current command">Pause</button>
+            <button id="resumeStreamBtn" title="Resume streaming">Resume</button>
+            <button id="stopStreamBtn" title="Stop streaming">Stop</button>
+          </div>
+
+          <div class="section-title sub-title">
+            <h2>Cameras</h2>
+            <span id="ratingBadge">No scan</span>
+          </div>
+
+          <div class="camera-tools">
+            <label class="field">
+              <span>Top camera</span>
+              <select id="topCameraSelect"></select>
+            </label>
+            <label class="field">
+              <span>Front camera</span>
+              <select id="frontCameraSelect"></select>
+            </label>
+            <button id="refreshCamerasBtn" title="Refresh camera list">Refresh</button>
+            <button id="startCamerasBtn" title="Start selected cameras">Start</button>
+            <button id="captureCamerasBtn" title="Capture current camera frames">Capture</button>
+          </div>
+
+          <div class="video-grid">
+            <video id="topVideo" autoplay playsinline muted></video>
+            <video id="frontVideo" autoplay playsinline muted></video>
+          </div>
+
+          <div class="image-grid">
+            <label class="drop-zone">
+              <input id="topImage" type="file" accept="image/*">
+              <span>Top image</span>
+              <img id="topPreview" alt="">
+            </label>
+            <label class="drop-zone">
+              <input id="frontImage" type="file" accept="image/*">
+              <span>Front image</span>
+              <img id="frontPreview" alt="">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel monitor-panel" aria-label="Monitoring">
+          <div class="section-title">
+            <h2>Layer Monitor</h2>
+            <span id="loopStatus">Ready</span>
+          </div>
+
+          <div class="inputs-grid">
+            <label class="field">
+              <span>Part description</span>
+              <input id="partDescription" value="Prusa printed part">
+            </label>
+            <label class="field">
+              <span>Material</span>
+              <input id="material" value="PLA">
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <label><input id="autoSendToggle" type="checkbox" checked> Auto-correct safe plans</label>
+            <label><input id="holdOnDefectToggle" type="checkbox" checked> Hold when review is needed</label>
+          </div>
+
+          <div class="button-row">
+            <button id="analyzeBtn" class="primary" title="Analyze selected/captured images">Analyze now</button>
+            <button id="simulateBtn" title="Run dry scenario">Simulate</button>
+            <button id="applyResumeBtn" title="Send checked corrections">Apply queue</button>
+          </div>
+
+          <label class="field scenario-field">
+            <span>Dry-run scenario</span>
+            <select id="scenario">
+              <option value="under_extrusion">Under-extrusion</option>
+              <option value="stringing">Stringing</option>
+              <option value="warping">Warping</option>
+              <option value="over_extrusion">Over-extrusion</option>
+              <option value="none">Clean</option>
+            </select>
+          </label>
+
+          <div class="findings">
+            <h3>Findings</h3>
+            <ul id="findingsList"></ul>
+          </div>
+
+          <div class="section-title sub-title">
+            <h2>Correction Queue</h2>
+            <span id="queueBadge">0 ready</span>
+          </div>
+
+          <div id="commandQueue" class="command-queue"></div>
+
+          <div class="button-row">
+            <button id="sendQueueBtn" class="primary" title="Send checked commands">Send checked</button>
+            <button id="clearQueueBtn" title="Clear command queue">Clear</button>
+          </div>
+
+          <div class="manual-console">
+            <label class="field">
+              <span>Manual command</span>
+              <input id="manualCommand" placeholder="M105">
+            </label>
+            <button id="sendManualBtn" title="Validate and send manual command">Send</button>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-head">
+              <h3>Run Log</h3>
+              <button id="clearTerminalBtn" title="Clear serial log">Clear</button>
+            </div>
+            <pre id="terminalLog"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

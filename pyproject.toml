@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "printerchat-rebuild"
+version = "0.1.0"
+description = "Configurable recreation of CMU PrinterChat / LLM-3D Print"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "CMUproject workspace" }]
+dependencies = []
+
+[project.optional-dependencies]
+image = ["Pillow>=10"]
+
+[project.scripts]
+printerchat = "printerchat.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

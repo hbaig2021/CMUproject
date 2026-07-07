@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.test_tmp/
+test_runs/
+runs/
+runs_test/
+runs_test_stringing/
+runs_launch/
+web_runs/
+web_runs_check/
+*.log
+config.local.json
+.env
